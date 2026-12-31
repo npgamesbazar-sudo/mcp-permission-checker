@@ -1,0 +1,17 @@
+# AWS Amplify Hosting build spec. Static app, no build output folder needed.
+# If the Amplify Gen 3 flow creates amplify.jsonc during deploy, keep both;
+# this spec is the classic Hosting fallback and is not a fake integration.
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: .
+    files:
+      - index.html
+      - src/**/*
+      - samples/**/*
+  cache:
+    paths: []

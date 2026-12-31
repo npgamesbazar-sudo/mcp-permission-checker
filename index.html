@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP Permission Checker</title>
+<meta name="description" content="Paste your MCP config. See what your AI agent can actually do, and fix the risky parts. Runs fully in your browser.">
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<a class="skip" href="#input">Skip to config input</a>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <p class="kicker">Workplace efficiency</p>
+      <p class="local-badge">Runs locally. Nothing is uploaded.</p>
+    </div>
+    <h1>MCP Permission Checker</h1>
+    <p class="sub">Your AI agent is only as safe as its tool config. Paste an MCP config and see shell access, broad file paths, hardcoded secrets and missing approval gates in seconds. Nothing leaves this browser tab.</p>
+    <ul class="hero-points">
+      <li>Score out of 100</li>
+      <li>Fix for every finding</li>
+      <li>Secrets flagged by name only</li>
+    </ul>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel" aria-labelledby="input-heading">
+    <div class="row between">
+      <h2 id="input-heading">1. Paste or upload your config</h2>
+      <div class="row" role="group" aria-label="Sample configs">
+        <button id="load-risky" type="button">Load risky sample</button>
+        <button id="load-safe" type="button">Load safe sample</button>
+        <label class="file-btn">Upload JSON<input id="file" type="file" accept=".json,application/json,text/plain" hidden></label>
+        <button id="clear" type="button">Clear</button>
+      </div>
+    </div>
+    <label class="sr-only" for="input">MCP config JSON</label>
+    <textarea id="input" rows="12" spellcheck="false" autocomplete="off" placeholder='{"mcpServers": {"files": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "/"]}}}'></textarea>
+    <div class="row between">
+      <p id="error" class="error" role="alert"></p>
+      <button id="check" class="primary" type="button">Check permissions</button>
+    </div>
+    <p class="hint">Works with Claude Desktop, Cursor and VS Code style configs. Secrets in the config are flagged by name only and never shown in the report. Keyboard: Ctrl+Enter checks.</p>
+  </section>
+
+  <section id="empty" class="panel empty" aria-labelledby="empty-heading" hidden>
+    <h2 id="empty-heading">No config checked yet</h2>
+    <p>Paste a config above, upload a JSON file, or start with a sample. The risky sample shows what a dangerous setup looks like; the safe sample shows the same job scoped down.</p>
+    <div class="row">
+      <button id="empty-risky" type="button" class="primary">Try the risky sample</button>
+      <button id="empty-safe" type="button">Try the safe sample</button>
+    </div>
+  </section>
+
+  <section id="results" class="panel" aria-labelledby="results-heading" hidden>
+    <h2 id="results-heading" class="sr-only">Results</h2>
+    <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+    <div class="score-row">
+      <div class="score-wrap">
+        <div class="score"><span id="score-num">-</span><small>/100</small></div>
+        <div class="score-bar" role="img" aria-label="Score bar"><span id="score-fill"></span></div>
+      </div>
+      <div class="score-side">
+        <h3 id="grade-line" class="grade-line">Score</h3>
+        <p id="counts" class="hint"></p>
+        <div class="row export-row">
+          <button id="export-md" type="button">Download report (.md)</button>
+          <button id="export-json" type="button">Download findings (.json)</button>
+          <button id="copy" type="button">Copy summary</button>
+          <button id="print" type="button">Print summary</button>
+        </div>
+      </div>
+    </div>
+
+    <h3>Permission matrix</h3>
+    <p class="hint">What each server can reach. A filled cell means that capability was detected in the config.</p>
+    <div class="table-scroll" tabindex="0" aria-label="Permission matrix, scrollable">
+      <div id="matrix"></div>
+    </div>
+    <div id="servers" class="servers"></div>
+
+    <h3>Approval-gate checklist</h3>
+    <div id="checklist"></div>
+
+    <h3>Before and after</h3>
+    <p class="hint">The shape of each fix. Values from your config are never copied here.</p>
+    <div id="preview"></div>
+
+    <div class="row between findings-head">
+      <h3>Findings, worst first</h3>
+      <div class="row filters" role="group" aria-label="Filter findings by severity" id="filters"></div>
+    </div>
+    <div id="findings"></div>
+  </section>
+
+  <section class="panel how" aria-labelledby="how-heading">
+    <h2 id="how-heading">How the check works</h2>
+    <ul class="plain">
+      <li>Parses every server, command, argument, env key, header and tool list locally.</li>
+      <li>Flags shell interpreters, pipe-to-shell, sudo, privileged containers, unpinned npx packages, broad paths, hardcoded secrets, plain HTTP remotes, wildcard tools and auto-approve on write tools.</li>
+      <li>Scores 100 minus weighted findings, with a concrete fix for each one.</li>
+      <li>No account, no upload, no tracking. Built for the AWS Amplify Your Ideas hackathon; deploy steps are in the README.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap hint">Built for AWS Amplify Your Ideas, category #workplace-efficiency. Demo: load the risky sample, check the matrix and checklist, then load the safe sample and compare scores.</footer>
+<script src="src/audit.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
